@@ -29,7 +29,7 @@ nav a:hover{color:var(--gold)}
 .hero h1{font-size:clamp(2.5rem,4.7vw,3.9rem);line-height:1.05;letter-spacing:-.035em;font-weight:800;overflow-wrap:normal}
 .hero p{margin-top:.9rem;font-size:1.125rem;color:var(--pale)}
 .hero .btn{margin-top:1.75rem}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:.5rem 1.75rem;border:2px solid #fff;border-radius:99px;background:#fff;color:var(--ink);font:inherit;font-weight:600;text-align:center;text-decoration:none;cursor:pointer}
+.btn{text-wrap:balance;display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:.5rem 1.75rem;border:2px solid #fff;border-radius:99px;background:#fff;color:var(--ink);font:inherit;font-weight:600;text-align:center;text-decoration:none;cursor:pointer}
 .btn:hover{background:var(--gold);border-color:var(--gold);color:var(--ink)}
 .now .btn,.all.btn{background:transparent;color:#fff;border-color:#fff}
 .now .btn:hover,.all.btn:hover{background:#fff;color:var(--ink)}

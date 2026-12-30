@@ -97,11 +97,11 @@
   function drawHead(open) {
     var n = open ? snap.count || 0 : 0;
     text($("state"), !open ? (state === "loading" ? "Loading the queue..." : state === "trouble" ? "We can't load the queue right now. Trying again shortly."
-        : "The queue is closed. Tap Message on my TikTok to ask for a request night.")
+        : "The queue is closed. Message me on TikTok and make your case. Begging works.")
       : state === "stale" ? "Connection lost. Showing the last queue we loaded."
       : (n ? songs(n) + " in the queue. " : "The queue is empty. ") + (snap.intake === "open" ? "Requests are open."
         : snap.intake === "skips" ? "Gift skips only right now." : "Requests are paused."));
-    text($("live"), state === "closed" ? "Ask me to go live" : "Watch live on TikTok");
+    text($("live"), state === "closed" ? "Convince me to go live" : "Watch live on TikTok");
     $("live").href = "https://www.tiktok.com/@therealsilex" + (state === "closed" ? "" : "/live");
   }
 
