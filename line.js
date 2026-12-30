@@ -136,7 +136,7 @@
       document.title = ahead ? "#" + first + " in the queue | SILEX" : "You're up next! | SILEX";
       say("@" + me + (ahead ? ", you're number " + first + ". " + songs(ahead) + " ahead of you." : ", you're up next. Get back to the live."));
       var stuck = snap.list.filter(function (r) { return r.swap && clean(r.by) === me; })[0];
-      if (stuck) text($("also"), "Spotify doesn't have \"" + title(stuck) + "\". Comment \"" + (snap.trigger || "play") + "\" and another song in the live chat. You keep your spot.");
+      if (stuck) text($("also"), "We couldn't find \"" + title(stuck) + "\". Comment \"" + (snap.trigger || "play") + "\" and another song in the live chat. You keep your spot.");
     } else if (playing && !editing) {
       text($("place"), "Your song is playing now");
       text($("before"), title(snap.now));
