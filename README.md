@@ -1,9 +1,12 @@
 # silexsounds.com
 
-The SILEX website: one page (`index.html`) with tabs for Home, Live show, Services, Music, For brands and Contact. Hosted on GitHub Pages at silexsounds.com.
+The live song request queue for SILEX on TikTok. Hosted on GitHub Pages.
 
-- `index.html` is the whole site (styles and scripts inside it).
-- `silex.jpg` is the hero photo; `og.jpg` is the image shown when the link is shared.
-- `stats.json` holds the Standard review count and host score. The workflow in `.github/workflows/standard-stats.yml` refreshes it from the public Standard host page every 3 hours.
+- `index.html`, `site.css`, `line.js`: the page. It shows what's playing, the line in order and a viewer's own place. No trackers and no cookies. A viewer's username is kept in their own browser only.
+- `queue/config.json`: the address and **read-only** token of the small Upstash Redis store that the SILEX Requests app writes to on request nights. Safe to publish because it can only read. When nothing is there, the page says the line is closed.
+- `queue/index.html`: the old address, sends people to the front page.
+- `accessibility/`: the accessibility statement. Built to follow WCAG 2.2 AA. Before publishing a change, check it with a keyboard, at 200% text, at 320 pixels wide and with an automated checker such as axe.
+- `fonts/`: Montserrat, under the Open Font License (`fonts/OFL.txt`).
 - `CNAME` points GitHub Pages at silexsounds.com.
-- `queue/` is the public page of the song request line (silexsounds.com/queue/), for the LIVE where viewers request songs in chat. It shows how many songs are waiting, what is playing, the line in order, and a box to find your own place. It reads a small snapshot that the SILEX Requests app keeps in an Upstash Redis database while the LIVE is on. `queue/config.json` holds that database's REST URL and its **read-only** token (safe to publish, it can only read). While those are blank, or when no LIVE is on, the page says the line is closed. Nothing links to it from the main page, and it asks search engines not to list it.
+
+The full site that was here before Dec 30, 2026 is on the branch `full-site-2026`.
