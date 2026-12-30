@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var LIVE_EVERY = 10000, LEFT_OPEN_EVERY = 30000, IDLE_EVERY = 90000, LEFT_OPEN_AFTER = 15 * 60000;
+  var NEAR_EVERY = 10000, LIVE_EVERY = 20000, LEFT_OPEN_EVERY = 60000, IDLE_EVERY = 120000, SLOWEST = 300000, LEFT_OPEN_AFTER = 15 * 60000;
   var config = null, snap = null, state = "loading", fails = 0, timer = null, paused = false, editing = false, showAll = false, SHORT = 10;
   var touched = Date.now(), lastSaid = null, rowsByKey = {};
   var still = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
@@ -29,8 +29,11 @@
 
   // ---------- reading the line
   function every() {
-    if (state !== "open" && state !== "stale") return IDLE_EVERY;
-    return Date.now() - touched > LEFT_OPEN_AFTER ? LEFT_OPEN_EVERY : LIVE_EVERY;
+    // Quick when your song is close, slower otherwise, and slower still each time the store doesn't answer.
+    var mine = spots(), wait = state !== "open" && state !== "stale" ? IDLE_EVERY
+      : Date.now() - touched > LEFT_OPEN_AFTER ? LEFT_OPEN_EVERY : mine.length && mine[0] <= 3 ? NEAR_EVERY : LIVE_EVERY;
+    wait = Math.min(SLOWEST, wait * Math.pow(2, Math.min(fails, 4)));
+    return Math.round(wait * (0.85 + Math.random() * 0.3));                  // spread out, so phones don't all ask at once
   }
   function touch() {
     var away = Date.now() - touched > LEFT_OPEN_AFTER;
@@ -59,7 +62,7 @@
       state = snap ? "open" : "closed";
     }).catch(function () {
       fails += 1;
-      if (snap && fails < 6) state = "stale"; else { snap = null; state = "trouble"; }
+      if (snap && fails < 4) state = "stale"; else { snap = null; state = "trouble"; }
     }).then(function () { if (!paused) render(); });
   }
   function schedule() {
@@ -80,6 +83,12 @@
     (snap.more || []).forEach(function (n, i) { if (clean(n) === me) out.push(snap.list.length + i + 1); });
     return out;
   }
+  // the song someone asked for when another viewer already had it in
+  function shared() {
+    var has = function (r) { return !!r && (r.also || []).some(function (h) { return clean(h) === me; }); };
+    if (!me || !snap) return null;
+    return has(snap.now) ? { now: true, r: snap.now } : snap.list.filter(has).map(function (r) { return { r: r }; })[0] || null;
+  }
   function render() {
     var open = (state === "open" || state === "stale") && !!snap;
     show($("queue"), open);
@@ -96,7 +105,7 @@
 
   function drawHead(open) {
     var n = open ? snap.count || 0 : 0;
-    text($("state"), !open ? (state === "loading" ? "Loading the queue..." : state === "trouble" ? "We can't load the queue right now. Trying again shortly."
+    text($("state"), !open ? (state === "loading" ? "Loading the queue..." : state === "trouble" ? "We can't load the queue right now. Your request still counts. Ask in the live for your spot."
         : "The queue is closed. Message me on TikTok and make your case. Begging works.")
       : state === "stale" ? "Connection lost. Showing the last queue we loaded."
       : (n ? songs(n) + " in the queue. " : "The queue is empty. ") + (snap.intake === "open" ? "Requests are open."
@@ -119,10 +128,11 @@
   function drawSpot(open) {
     var mine = open ? spots() : [], playing = !!(open && me && snap.now && clean(snap.now.by) === me);
     var found = mine.length > 0 && !editing;
-    show($("found"), found || (playing && !editing));
-    show($("form"), !open || editing || !me || (!mine.length && !playing));
-    show($("change"), open && !!me && !editing && (found || playing));
-    text($("spotHead"), open ? (found || (playing && !editing) ? "@" + me : "Find your song") : "Save your username");
+    var theirs = open && !editing && !found && !playing ? shared() : null;
+    show($("found"), found || !!theirs || (playing && !editing));
+    show($("form"), !open || editing || !me || (!mine.length && !playing && !theirs));
+    show($("change"), open && !!me && !editing && (found || playing || !!theirs));
+    text($("spotHead"), open ? (found || theirs || (playing && !editing) ? "@" + me : "Find your song") : "Save your username");
     text($("go"), open ? "Search" : "Save");
     text($("hint"), open ? "Your username is only saved on this device."
       : me ? "Saved as @" + me + ". Your spot will show here when the queue opens." : "Your spot will show here when the queue opens.");
@@ -142,6 +152,12 @@
       text($("before"), title(snap.now));
       text($("also"), "");
       say("@" + me + ", your song is playing now.");
+    } else if (theirs) {
+      var where = theirs.now ? "Your song is playing now" : "Your song is #" + theirs.r.n;
+      text($("place"), where);
+      text($("before"), title(theirs.r) + (theirs.now ? "" : " is already in the queue. " + who(theirs.r) + " asked first."));
+      text($("also"), theirs.now || !snap.gift_note ? "" : "A skip gift gets you your own spot, closer to the front.");
+      say("@" + me + ", " + where.charAt(0).toLowerCase() + where.slice(1) + ".");
     } else if (open && me && !editing) {
       miss = "We couldn't find @" + me + " in the queue. Check the spelling, or request a song in the LIVE chat.";
       say(miss);
