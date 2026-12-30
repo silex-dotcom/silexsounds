@@ -234,6 +234,7 @@
   // Gift lines, best first. A gift puts a song at the back of its own line, so the new spot is
   // everyone in that line and the lines above it, plus one. Real numbers only, and only gifts that would help.
   function giftLines() { return (snap.lines || []).filter(function (l) { return l.label !== "Free"; }); }
+  var JET = '<path d="M32 4c3 0 5 6 5 13v7l21 13v6l-21-6v12l7 5v5l-12-3-12 3v-5l7-5V37L6 43v-6l21-13v-7c0-7 2-13 5-13z" fill="currentColor"/>';
   var ICONS = [
     '<circle cx="21" cy="43" r="12" fill="currentColor"/><path d="M31 33 58 6M35 43 57 25M21 29 39 7" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>',
     '<path d="M32 34C30 20 18 14 6 16c3 10 12 16 22 17zM32 34c2-14 14-20 26-18-3 10-12 16-22 17z" fill="currentColor"/><path d="M32 32v10M6 50c6-6 11-6 17 0s11 6 17 0 11-6 18 0" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>',
@@ -267,7 +268,7 @@
       var li = make("li"), a = make("a", "gift"), words = make("span", "words");
       a.href = "https://www.tiktok.com/@therealsilex/live";
       a.setAttribute("data-gift", g.label);
-      a.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' + ICONS[Math.min(g.i, 2)] + "</svg>";
+      a.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' + (/jet/i.test(g.label) ? JET : ICONS[/meteor/i.test(g.label) ? 0 : /whale/i.test(g.label) ? 1 : /galaxy/i.test(g.label) ? 2 : Math.min(g.i, 2)]) + "</svg>";
       [["name", g.label], ["jump", (mine.length ? "Jump to #" : "Get in at #") + g.to], ["less", "Skip " + songs(g.skips)]].forEach(function (x) {
         var e = make("span", x[0], x[1]); words.appendChild(e);
       });
