@@ -108,8 +108,9 @@
     text($("state"), !open ? (state === "loading" ? "Loading the queue..." : state === "trouble" ? "We can't load the queue right now. Your request still counts. Ask in the live for your spot."
         : "The queue is closed. Message me on TikTok and make your case. Begging works.")
       : state === "stale" ? "Connection lost. Showing the last queue we loaded."
-      : (n ? songs(n) + " in the queue. " : "The queue is empty. ") + (snap.intake === "open" ? "Requests are open."
-        : snap.intake === "skips" ? "Gift skips only right now." : "Requests are paused."));
+      : (n ? songs(n) + " in the queue. " : "The queue is empty. ") + (snap.intake !== "closed" && snap.closes ? "Last call. Requests close at " + new Date(snap.closes * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "."
+        : snap.intake === "open" ? "Requests are open."
+        : snap.intake === "skips" ? "Gift skips only right now." : "Requests are closed."));
     text($("live"), state === "closed" ? "Convince me to go live" : "Watch live on TikTok");
     $("live").href = "https://www.tiktok.com/@therealsilex" + (state === "closed" ? "" : "/live");
   }
